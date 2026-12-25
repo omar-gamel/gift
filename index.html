@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#6b4226">
+<title>&#x200E;</title><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
+<style>html,body{height:100%;margin:0;background:#65442b;color:#fbf3ea;font:600 1.1rem/1.8 system-ui,sans-serif}body{display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+i{display:block;width:34px;height:34px;border:3px solid #a8714a;border-top-color:#fbf3ea;border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(1turn)}}</style></head>
+<body><div id="m"><i></i></div><script>
+(async () => {
+  const say = t => { document.getElementById('m').textContent = t; };
+  let k = decodeURIComponent(location.hash.slice(1)).replace(/[^\w-]/g, '');
+  try { if (k.length === 22) localStorage.setItem('gk', k); else k = localStorage.getItem('gk') || ''; } catch (e) {}
+  if (k.length !== 22) return say('اللينك ناقص… افتحي اللينك كامل أو امسحي الكود تاني 🤎');
+  if (!window.crypto || !crypto.subtle) return say('افتحي اللينك من Safari أو Chrome 🤎');
+  try {
+    const raw = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    const base = new URL('d/', location.href.split('#')[0].split('?')[0]).href;
+    const get = async (f, tries = 3) => {
+      for (;;) try {
+        const r = await fetch(base + f); if (!r.ok) throw new Error(r.status);
+        const b = await r.arrayBuffer();
+        return await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12));
+      } catch (e) { if (--tries < 1 || e.name === 'OperationError') throw e; await new Promise(r => setTimeout(r, 900)); }
+    };
+    const html = new TextDecoder().decode(await get('page.bin'));
+    const map = JSON.parse(html.match(/window\.__map=(\{.*?\})</)[1]), type = { jpg: 'image/jpeg', mp4: 'video/mp4', m4a: 'audio/mp4' };
+    window.__open = async f => URL.createObjectURL(new Blob([await get(map[f])], { type: type[f.split('.').pop()] }));
+    const song = Object.keys(map).find(f => f.startsWith('music/'));
+    try { window.__song = song ? await window.__open(song) : ''; } catch (e) { window.__song = ''; }
+    document.open(); document.write(html); document.close();
+  } catch (e) {
+    if (e.name === 'OperationError') { try { localStorage.removeItem('gk'); } catch (x) {} }
+    say(e.name === 'OperationError' ? 'اللينك مش مظبوط… افتحي اللينك الأصلي تاني 🤎' : 'النت ضعيف شوية… اعملي ريفريش 🤎');
+  }
+})();
+</script></body></html>
